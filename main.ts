@@ -17,6 +17,18 @@ const LINE = "If your chili needs eight hours in a slow cooker, that's not a rec
 
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-writeFileSync(join(OUTPUT_DIR, 'entry.txt'), LINE, 'utf8');
+// Enforce the competition gate in code, not just by inspection: one line,
+// 1-180 characters. Failing loudly here beats a silent bad entry.
+function writeEntry(line: string): void {
+  if (line.length < 1 || line.length > 180) {
+    throw new Error(`entry line must be 1-180 characters, got ${line.length}`);
+  }
+  if (line.includes('\n') || line.includes('\r')) {
+    throw new Error('entry line must be a single line');
+  }
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(join(OUTPUT_DIR, 'entry.txt'), line, 'utf8');
+}
+
+writeEntry(LINE);
 console.log(LINE);
